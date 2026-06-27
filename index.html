@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AKOFAIT24 Service — Gestion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      color: white;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #f6ad55, #ed8936);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 900; color: #1a1a2e;
+      box-shadow: 0 2px 8px rgba(246,173,85,0.4);
+    }
+    .header-title h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
+    .header-title p { font-size: 0.75rem; color: #f6ad55; letter-spacing: 1px; margin-top: 1px; }
+    .header-right { text-align: right; font-size: 0.78rem; color: #a0aec0; line-height: 1.5; }
+    .header-right b { color: #68d391; }
+
+    nav {
+      display: flex;
+      gap: 2px;
+      background: #0f1923;
+      padding: 0 24px;
+      overflow-x: auto;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #718096;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    nav button:hover { color: white; }
+    nav button.active { color: #f6ad55; border-bottom-color: #f6ad55; }
+
+    /* Hero banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #1a1a2e, #0f3460);
+      color: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-banner h2 { font-size: 1.3rem; color: #f6ad55; margin-bottom: 4px; }
+    .hero-banner p { font-size: 0.85rem; color: #a0aec0; line-height: 1.6; }
+    .hero-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+    .hero-stat { text-align: center; }
+    .hero-stat .hval { font-size: 1.6rem; font-weight: 800; color: #f6ad55; }
+    .hero-stat .hlbl { font-size: 0.72rem; color: #a0aec0; }
+
+    /* Avis */
+    .avis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; margin-top: 16px; }
+    .avis-card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .avis-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .avis-nom { font-weight: 700; font-size: 0.9rem; }
+    .avis-date { font-size: 0.75rem; color: #a0aec0; }
+    .avis-stars { color: #f6ad55; font-size: 1rem; margin-bottom: 6px; }
+    .avis-texte { font-size: 0.85rem; color: #4a5568; line-height: 1.5; }
+    .avis-badge { display: inline-block; background: #ebf8ff; color: #2b6cb0; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; margin-top: 8px; font-weight: 600; }
+
+    /* Livraison */
+    .livraison-zone { background: linear-gradient(135deg,#e6fffa,#f0fff4); border: 1px solid #9ae6b4; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+    .livraison-zone h3 { color: #276749; margin-bottom: 4px; }
+    .livraison-zone p { font-size: 0.85rem; color: #4a5568; }
+
+    main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Cards stats */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 22px;
+      flex: 1;
+      min-width: 150px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-left: 4px solid #63b3ed;
+    }
+    .stat-card .val { font-size: 1.8rem; font-weight: 700; color: #2b6cb0; }
+    .stat-card .lbl { font-size: 0.8rem; color: #718096; margin-top: 2px; }
+
+    /* Forms */
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .form-row input, .form-row select, .form-row textarea {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .form-row textarea { resize: vertical; min-height: 60px; }
+    .btn {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #4299e1; color: white; }
+    .btn-danger { background: #fc8181; color: white; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-success { background: #68d391; color: #1a202c; }
+    .btn-warning { background: #f6ad55; color: #1a202c; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: #edf2f7; text-align: left; padding: 10px 12px; font-weight: 600; color: #4a5568; }
+    td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    tr:hover td { background: #f7fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-green { background: #c6f6d5; color: #276749; }
+    .badge-red { background: #fed7d7; color: #9b2c2c; }
+    .badge-orange { background: #feebc8; color: #7b341e; }
+    .badge-blue { background: #bee3f8; color: #2a4365; }
+    .badge-gray { background: #e2e8f0; color: #4a5568; }
+
+    .search-bar {
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    /* Dashboard */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    .alert-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.88rem;
+    }
+    .alert-item:last-child { border-bottom: none; }
+    .empty { color: #a0aec0; font-style: italic; font-size: 0.88rem; padding: 10px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-logo">A24</div>
+    <div class="header-title">
+      <h1>AKOFAIT24 Service</h1>
+      <p>📱 VENTE • RÉPARATION • LIVRAISON</p>
+    </div>
+  </div>
+  <div class="header-right">
+    Ouvert depuis <b>2024</b><br>
+    Lun–Sam : 8h–20h<br>
+    📞 <b>+229 XX XX XX XX</b>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard')">🏠 Tableau de bord</button>
+  <button onclick="showTab('stock')">📦 Stock</button>
+  <button onclick="showTab('ventes')">💰 Ventes</button>
+  <button onclick="showTab('clients')">👤 Clients</button>
+  <button onclick="showTab('reparations')">🔧 Réparations</button>
+  <button onclick="showTab('livraison')">🚚 Livraison</button>
+  <button onclick="showTab('avis')">⭐ Avis Clients</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div class="hero-banner">
+      <div>
+        <h2>🏆 AKOFAIT24 Service</h2>
+        <p>Votre boutique de confiance depuis 2024 — Vente, Réparation &amp; Livraison de téléphones.<br>
+        Des centaines de clients satisfaits nous font confiance chaque mois.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hval" id="h-ventes">—</div><div class="hlbl">Ventes réalisées</div></div>
+        <div class="hero-stat"><div class="hval" id="h-reps">—</div><div class="hlbl">Réparations faites</div></div>
+        <div class="hero-stat"><div class="hval" id="h-livs">—</div><div class="hlbl">Livraisons effectuées</div></div>
+        <div class="hero-stat"><div class="hval" id="h-clients">—</div><div class="hlbl">Clients fidèles</div></div>
+      </div>
+    </div>
+    <div class="section-title">🏠 Tableau de bord</div>
+    <div class="stats-row" id="dash-stats"></div>
+    <div class="dashboard-grid">
+      <div class="card">
+        <b>⚠️ Alertes stock faible</b>
+        <div id="dash-alertes" class="empty">Aucune alerte</div>
+      </div>
+      <div class="card">
+        <b>🔧 Réparations en attente</b>
+        <div id="dash-reparations" class="empty">Aucune réparation</div>
+      </div>
+      <div class="card">
+        <b>💰 Dernières ventes</b>
+        <div id="dash-ventes" class="empty">Aucune vente</div>
+      </div>
+      <div class="card">
+        <b>👤 Derniers clients</b>
+        <div id="dash-clients" class="empty">Aucun client</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOCK -->
+  <div id="tab-stock" class="section">
+    <div class="section-title">📦 Gestion du Stock</div>
+    <div class="card">
+      <b>Ajouter un article</b>
+      <div class="form-row" style="margin-top:12px">
+        <input id="s-nom" placeholder="Nom du téléphone (ex: iPhone 15)" />
+        <input id="s-marque" placeholder="Marque (ex: Apple)" />
+        <input id="s-ref" placeholder="Référence / IMEI" />
+      </div>
+      <div class="form-row">
+        <input id="s-stock" type="number" placeholder="Quantité" min="0" />
+        <input id="s-achat" type="number" placeholder="Prix d'achat (FCFA)" min="0" />
+        <input id="s-vente" type="number" placeholder="Prix de vente (FCFA)" min="0" />
+        <input id="s-seuil" type="number" placeholder="Seuil alerte stock" min="0" value="2" />
+      </div>
+      <button class="btn btn-primary" onclick="ajouterStock()">+ Ajouter</button>
+    </div>
+    <div class="card">
+      <input class="search-bar" id="s-search" placeholder="🔍 Rechercher un article..." oninput="renderStock()" />
+      <table>
+        <thead><tr><th>Nom</th><th>Marque</th><th>Référence</th><th>Stock</th><th>Prix achat</th><th>Prix vente</th><th>Marge</th><th>Statut</th><th>Action</th></tr></thead>
+        <tbody id="stock-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VENTES -->
+  <div id="tab-ventes" class="section">
+    <div class="section-title">💰 Enregistrer une Vente</div>
+    <div class="card">
+      <div class="form-row">
+        <select id="v-article" onchange="fillPrixVente()">
+          <option value="">-- Choisir un article en stock --</option>
+        </select>
+        <input id="v-client" placeholder="Client (optionnel)" list="clients-list" />
+        <datalist id="clients-list"></datalist>
+        <input id="v-prix" type="number" placeholder="Prix vendu (FCFA)" min="0" />
+        <input id="v-qte" type="number" placeholder="Qté" min="1" value="1" />
+        <input id="v-date" type="date" />
+      </div>
+      <div id="v-couleur-row" class="form-row" style="display:none;background:#fff8f0;border:1px solid #fed7aa;border-radius:8px;padding:10px 12px;align-items:center;gap:10px">
+        <span style="font-size:0.9rem;font-weight:600;color:#c05621;white-space:nowrap">🎨 Couleur iPhone :</span>
+        <select id="v-couleur" style="flex:1;padding:8px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:0.9rem">
+          <option value="">-- Choisir une couleur --</option>
+          <option value="Noir (Black Titanium)">⚫ Noir (Black Titanium)</option>
+          <option value="Blanc (White Titanium)">⚪ Blanc (White Titanium)</option>
+          <option value="Naturel (Natural Titanium)">🤍 Naturel (Natural Titanium)</option>
+          <option value="Desert (Desert Titanium)">🟡 Desert Titanium</option>
+          <option value="Rose (Pink)">🌸 Rose (Pink)</option>
+          <option value="Bleu (Blue Titanium)">🔵 Bleu (Blue Titanium)</option>
+          <option value="Vert (Green)">🟢 Vert (Green)</option>
+          <option value="Mauve (Lavender)">💜 Mauve (Lavender)</option>
+          <option value="Jaune (Yellow)">🟡 Jaune (Yellow)</option>
+          <option value="Violet (Purple)">🟣 Violet (Purple)</option>
+          <option value="Rouge (Product Red)">🔴 Rouge (Product Red)</option>
+          <option value="Midnight">🌑 Midnight</option>
+          <option value="Starlight">✨ Starlight</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input id="v-notes" placeholder="Notes (optionnel)" />
+      </div>
+      <button class="btn btn-success" onclick="ajouterVente()">✅ Enregistrer la vente</button>
+    </div>
+    <div class="card">
+      <div class="stats-row" id="ventes-stats"></div>
+      <input class="search-bar" id="v-search" placeholder="🔍 Rechercher une vente..." oninput="renderVentes()" />
+      <table>
+        <thead><tr><th>Date</th><th>Article</th><th>🎨 Couleur</th><th>Client</th><th>Qté</th><th>Prix unitaire</th><th>Total</th><th>Bénéfice</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="ventes-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div id="tab-clients" class="section">
+    <div class="section-title">👤 Gestion des Clients</div>
+    <div class="card">
+      <b>Ajouter un client</b>
+      <div class="form-row" style="margin-top:12px">
+        <input id="c-nom" placeholder="Nom complet" />
+        <input id="c-tel" placeholder="Téléphone" />
+        <input id="c-email" placeholder="Email (optionnel)" />
+        <input id="c-adresse" placeholder="Adresse (optionnel)" />
+      </div>
+      <div class="form-row">
+        <textarea id="c-notes" placeholder="Notes (optionnel)"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="ajouterClient()">+ Ajouter le client</button>
+    </div>
+    <div class="card">
+      <input class="search-bar" id="c-search" placeholder="🔍 Rechercher un client..." oninput="renderClients()" />
+      <table>
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Email</th><th>Adresse</th><th>Achats</th><th>Total dépensé</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="clients-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RÉPARATIONS -->
+  <div id="tab-reparations" class="section">
+    <div class="section-title">🔧 Suivi des Réparations</div>
+    <div class="card">
+      <b>Nouvelle réparation</b>
+      <div class="form-row" style="margin-top:12px">
+        <input id="r-client" placeholder="Nom du client" list="clients-list" />
+        <input id="r-tel-client" placeholder="Téléphone du client" />
+        <input id="r-appareil" placeholder="Appareil (ex: Samsung A54)" />
+        <input id="r-panne" placeholder="Panne décrite par le client" />
+      </div>
+      <div class="form-row">
+        <input id="r-devis" type="number" placeholder="Devis (FCFA)" min="0" />
+        <input id="r-date-entree" type="date" />
+        <select id="r-statut">
+          <option value="En attente">En attente</option>
+          <option value="En cours">En cours</option>
+          <option value="Terminé">Terminé</option>
+          <option value="Livré">Livré</option>
+          <option value="Annulé">Annulé</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <textarea id="r-notes" placeholder="Notes technicien (optionnel)"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="ajouterReparation()">+ Enregistrer</button>
+    </div>
+    <div class="card">
+      <input class="search-bar" id="r-search" placeholder="🔍 Rechercher une réparation..." oninput="renderReparations()" />
+      <table>
+        <thead><tr><th>Date entrée</th><th>Client</th><th>Tél.</th><th>Appareil</th><th>Panne</th><th>Devis</th><th>Statut</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody id="reparations-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LIVRAISON -->
+  <div id="tab-livraison" class="section">
+    <div class="section-title">🚚 Service de Livraison</div>
+    <div class="livraison-zone">
+      <h3>🌍 AKOFAIT24 Service livre partout !</h3>
+      <p>Nous assurons la livraison de vos téléphones et accessoires à domicile — en ville comme en zone périphérique. Rapide, sécurisé, et à prix abordable.</p>
+    </div>
+    <div class="stats-row" id="livraison-stats"></div>
+    <div class="card">
+      <b>Nouvelle livraison</b>
+      <div class="form-row" style="margin-top:12px">
+        <input id="l-client" placeholder="Nom du client" list="clients-list" />
+        <input id="l-tel" placeholder="Téléphone du client" />
+        <input id="l-adresse" placeholder="Adresse de livraison" />
+        <input id="l-ville" placeholder="Ville / Quartier" />
+      </div>
+      <div class="form-row">
+        <input id="l-article" placeholder="Article à livrer" />
+        <input id="l-frais" type="number" placeholder="Frais de livraison (FCFA)" min="0" />
+        <input id="l-date" type="date" />
+        <select id="l-statut">
+          <option value="En préparation">En préparation</option>
+          <option value="En transit">En transit</option>
+          <option value="Livré">Livré</option>
+          <option value="Retour">Retour</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <textarea id="l-notes" placeholder="Notes (optionnel)"></textarea>
+      </div>
+      <button class="btn btn-success" onclick="ajouterLivraison()">🚚 Enregistrer la livraison</button>
+    </div>
+    <div class="card">
+      <input class="search-bar" id="l-search" placeholder="🔍 Rechercher une livraison..." oninput="renderLivraisons()" />
+      <table>
+        <thead><tr><th>Date</th><th>Client</th><th>Téléphone</th><th>Adresse</th><th>Article</th><th>Frais</th><th>Statut</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody id="livraisons-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AVIS CLIENTS -->
+  <div id="tab-avis" class="section">
+    <div class="section-title">⭐ Avis & Témoignages Clients</div>
+    <div class="card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border-left:4px solid #f6ad55">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:2.5rem;font-weight:800;color:#d97706" id="note-globale">—</div>
+          <div id="etoiles-globales" style="font-size:1.2rem;color:#f6ad55">★★★★★</div>
+          <div style="font-size:0.8rem;color:#92400e" id="nb-avis-total">— avis</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:1rem;color:#92400e">AKOFAIT24 Service</div>
+          <div style="font-size:0.85rem;color:#78350f;margin-top:4px">Boutique de confiance depuis 2024. Nos clients parlent pour nous — leur satisfaction est notre meilleure publicité.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <b>Ajouter un avis client</b>
+      <div class="form-row" style="margin-top:12px">
+        <input id="av-nom" placeholder="Nom du client" />
+        <input id="av-service" placeholder="Service utilisé (ex: Réparation, Vente, Livraison)" />
+        <select id="av-note">
+          <option value="5">⭐⭐⭐⭐⭐ — Excellent (5/5)</option>
+          <option value="4">⭐⭐⭐⭐ — Très bien (4/5)</option>
+          <option value="3">⭐⭐⭐ — Bien (3/5)</option>
+          <option value="2">⭐⭐ — Passable (2/5)</option>
+          <option value="1">⭐ — Mauvais (1/5)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <textarea id="av-texte" placeholder="Commentaire du client..." style="min-height:80px"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="ajouterAvis()">+ Publier l'avis</button>
+    </div>
+    <div class="avis-grid" id="avis-grid"></div>
+  </div>
+
+</main>
+
+<script>
+// ---- DATA ----
+let stock = JSON.parse(localStorage.getItem('stock') || '[]');
+let ventes = JSON.parse(localStorage.getItem('ventes') || '[]');
+let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+let reparations = JSON.parse(localStorage.getItem('reparations') || '[]');
+let livraisons = JSON.parse(localStorage.getItem('livraisons') || '[]');
+let avis = JSON.parse(localStorage.getItem('avis') || '[]');
+
+function save() {
+  localStorage.setItem('stock', JSON.stringify(stock));
+  localStorage.setItem('ventes', JSON.stringify(ventes));
+  localStorage.setItem('clients', JSON.stringify(clients));
+  localStorage.setItem('reparations', JSON.stringify(reparations));
+  localStorage.setItem('livraisons', JSON.stringify(livraisons));
+  localStorage.setItem('avis', JSON.stringify(avis));
+}
+
+function fmt(n) { return Number(n).toLocaleString('fr-FR') + ' FCFA'; }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// ---- TABS ----
+function showTab(t) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  event.target.classList.add('active');
+  if (t === 'dashboard') renderDashboard();
+  if (t === 'stock') renderStock();
+  if (t === 'ventes') { populateArticlesSelect(); renderVentes(); }
+  if (t === 'clients') renderClients();
+  if (t === 'reparations') renderReparations();
+  if (t === 'livraison') renderLivraisons();
+  if (t === 'avis') renderAvis();
+}
+
+// ---- STOCK ----
+function ajouterStock() {
+  const nom = document.getElementById('s-nom').value.trim();
+  const marque = document.getElementById('s-marque').value.trim();
+  if (!nom) return alert('Entrez le nom du téléphone.');
+  stock.push({
+    id: Date.now(),
+    nom, marque,
+    ref: document.getElementById('s-ref').value.trim(),
+    stock: parseInt(document.getElementById('s-stock').value) || 0,
+    achat: parseFloat(document.getElementById('s-achat').value) || 0,
+    vente: parseFloat(document.getElementById('s-vente').value) || 0,
+    seuil: parseInt(document.getElementById('s-seuil').value) || 2,
+  });
+  save();
+  ['s-nom','s-marque','s-ref','s-stock','s-achat','s-vente'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('s-seuil').value = '2';
+  renderStock();
+}
+
+function renderStock() {
+  const q = document.getElementById('s-search').value.toLowerCase();
+  const tbody = document.getElementById('stock-table');
+  const filtered = stock.filter(a => a.nom.toLowerCase().includes(q) || a.marque.toLowerCase().includes(q) || a.ref.toLowerCase().includes(q));
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="9" style="color:#a0aec0;text-align:center;padding:20px">Aucun article</td></tr>'
+    : filtered.map(a => {
+        const marge = a.vente - a.achat;
+        const badge = a.stock <= 0 ? 'badge-red' : a.stock <= a.seuil ? 'badge-orange' : 'badge-green';
+        const label = a.stock <= 0 ? 'Rupture' : a.stock <= a.seuil ? 'Stock faible' : 'Disponible';
+        return `<tr>
+          <td><b>${a.nom}</b></td>
+          <td>${a.marque}</td>
+          <td>${a.ref}</td>
+          <td>
+            <input type="number" value="${a.stock}" min="0" style="width:60px;border:1px solid #e2e8f0;border-radius:4px;padding:3px 6px"
+              onchange="updateStock(${a.id}, this.value)" />
+          </td>
+          <td>${fmt(a.achat)}</td>
+          <td>${fmt(a.vente)}</td>
+          <td style="color:${marge >= 0 ? '#276749' : '#9b2c2c'}">${fmt(marge)}</td>
+          <td><span class="badge ${badge}">${label}</span></td>
+          <td><button class="btn btn-danger" onclick="supprimerStock(${a.id})">🗑</button></td>
+        </tr>`;
+      }).join('');
+}
+
+function updateStock(id, val) {
+  const a = stock.find(x => x.id === id);
+  if (a) { a.stock = parseInt(val) || 0; save(); }
+}
+
+function supprimerStock(id) {
+  if (!confirm('Supprimer cet article ?')) return;
+  stock = stock.filter(x => x.id !== id);
+  save(); renderStock();
+}
+
+// ---- VENTES ----
+function populateArticlesSelect() {
+  const sel = document.getElementById('v-article');
+  const val = sel.value;
+  sel.innerHTML = '<option value="">-- Choisir un article en stock --</option>';
+  stock.filter(a => a.stock > 0).forEach(a => {
+    sel.innerHTML += `<option value="${a.id}">${a.nom} (${a.marque}) — Stock: ${a.stock} — ${fmt(a.vente)}</option>`;
+  });
+  sel.value = val;
+
+  const dl = document.getElementById('clients-list');
+  dl.innerHTML = clients.map(c => `<option value="${c.nom}">`).join('');
+}
+
+function fillPrixVente() {
+  const id = parseInt(document.getElementById('v-article').value);
+  const art = stock.find(a => a.id === id);
+  if (art) {
+    document.getElementById('v-prix').value = art.vente;
+    const isIphone = art.marque === 'Apple' && art.nom.toLowerCase().includes('iphone');
+    document.getElementById('v-couleur-row').style.display = isIphone ? 'flex' : 'none';
+    if (!isIphone) document.getElementById('v-couleur').value = '';
+  }
+}
+
+function ajouterVente() {
+  const id = parseInt(document.getElementById('v-article').value);
+  const art = stock.find(a => a.id === id);
+  if (!art) return alert('Sélectionnez un article.');
+  const qte = parseInt(document.getElementById('v-qte').value) || 1;
+  if (qte > art.stock) return alert(`Stock insuffisant ! Stock disponible : ${art.stock}`);
+  const prix = parseFloat(document.getElementById('v-prix').value) || art.vente;
+  const date = document.getElementById('v-date').value || today();
+  const clientNom = document.getElementById('v-client').value.trim();
+
+  const couleur = document.getElementById('v-couleur').value;
+  ventes.push({
+    id: Date.now(),
+    articleId: art.id,
+    articleNom: art.nom + ' (' + art.marque + ')',
+    client: clientNom,
+    qte, prix, date,
+    couleur: couleur || '',
+    notes: document.getElementById('v-notes').value.trim(),
+    achat: art.achat,
+  });
+
+  art.stock -= qte;
+
+  // Auto-créer le client si nouveau
+  if (clientNom && !clients.find(c => c.nom.toLowerCase() === clientNom.toLowerCase())) {
+    clients.push({ id: Date.now() + 1, nom: clientNom, tel: '', email: '', adresse: '', notes: '' });
+  }
+
+  save();
+  document.getElementById('v-article').value = '';
+  document.getElementById('v-client').value = '';
+  document.getElementById('v-prix').value = '';
+  document.getElementById('v-qte').value = '1';
+  document.getElementById('v-notes').value = '';
+  document.getElementById('v-date').value = '';
+  document.getElementById('v-couleur').value = '';
+  document.getElementById('v-couleur-row').style.display = 'none';
+  populateArticlesSelect();
+  renderVentes();
+}
+
+function renderVentes() {
+  const q = document.getElementById('v-search').value.toLowerCase();
+  const tbody = document.getElementById('ventes-table');
+  const filtered = ventes.filter(v => v.articleNom.toLowerCase().includes(q) || v.client.toLowerCase().includes(q));
+  const totalCA = ventes.reduce((s, v) => s + v.prix * v.qte, 0);
+  const totalBenef = ventes.reduce((s, v) => s + (v.prix - v.achat) * v.qte, 0);
+  document.getElementById('ventes-stats').innerHTML = `
+    <div class="stat-card"><div class="val">${ventes.length}</div><div class="lbl">Ventes totales</div></div>
+    <div class="stat-card"><div class="val">${fmt(totalCA)}</div><div class="lbl">Chiffre d'affaires</div></div>
+    <div class="stat-card" style="border-left-color:#68d391"><div class="val" style="color:#276749">${fmt(totalBenef)}</div><div class="lbl">Bénéfice total</div></div>
+  `;
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="10" style="color:#a0aec0;text-align:center;padding:20px">Aucune vente</td></tr>'
+    : [...filtered].reverse().map(v => `<tr>
+        <td>${v.date}</td>
+        <td>${v.articleNom}</td>
+        <td>${v.couleur ? `<span class="badge badge-orange" style="font-size:0.78rem">${v.couleur}</span>` : '<span style="color:#a0aec0">—</span>'}</td>
+        <td>${v.client || '<span style="color:#a0aec0">—</span>'}</td>
+        <td>${v.qte}</td>
+        <td>${fmt(v.prix)}</td>
+        <td><b>${fmt(v.prix * v.qte)}</b></td>
+        <td style="color:#276749">+${fmt((v.prix - v.achat) * v.qte)}</td>
+        <td>${v.notes || ''}</td>
+        <td><button class="btn btn-danger" onclick="supprimerVente(${v.id})">🗑</button></td>
+      </tr>`).join('');
+}
+
+function supprimerVente(id) {
+  if (!confirm('Supprimer cette vente ?')) return;
+  const v = ventes.find(x => x.id === id);
+  if (v) {
+    const art = stock.find(a => a.id === v.articleId);
+    if (art) art.stock += v.qte;
+  }
+  ventes = ventes.filter(x => x.id !== id);
+  save(); renderVentes();
+}
+
+// ---- CLIENTS ----
+function ajouterClient() {
+  const nom = document.getElementById('c-nom').value.trim();
+  if (!nom) return alert('Entrez le nom du client.');
+  clients.push({
+    id: Date.now(),
+    nom,
+    tel: document.getElementById('c-tel').value.trim(),
+    email: document.getElementById('c-email').value.trim(),
+    adresse: document.getElementById('c-adresse').value.trim(),
+    notes: document.getElementById('c-notes').value.trim(),
+  });
+  save();
+  ['c-nom','c-tel','c-email','c-adresse','c-notes'].forEach(id => document.getElementById(id).value = '');
+  renderClients();
+}
+
+function renderClients() {
+  const q = document.getElementById('c-search').value.toLowerCase();
+  const tbody = document.getElementById('clients-table');
+  const filtered = clients.filter(c => c.nom.toLowerCase().includes(q) || c.tel.includes(q));
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="8" style="color:#a0aec0;text-align:center;padding:20px">Aucun client</td></tr>'
+    : filtered.map(c => {
+        const achats = ventes.filter(v => v.client.toLowerCase() === c.nom.toLowerCase());
+        const total = achats.reduce((s, v) => s + v.prix * v.qte, 0);
+        return `<tr>
+          <td><b>${c.nom}</b></td>
+          <td>${c.tel}</td>
+          <td>${c.email || '—'}</td>
+          <td>${c.adresse || '—'}</td>
+          <td><span class="badge badge-blue">${achats.length}</span></td>
+          <td>${total > 0 ? fmt(total) : '—'}</td>
+          <td>${c.notes || ''}</td>
+          <td><button class="btn btn-danger" onclick="supprimerClient(${c.id})">🗑</button></td>
+        </tr>`;
+      }).join('');
+}
+
+function supprimerClient(id) {
+  if (!confirm('Supprimer ce client ?')) return;
+  clients = clients.filter(x => x.id !== id);
+  save(); renderClients();
+}
+
+// ---- RÉPARATIONS ----
+function ajouterReparation() {
+  const client = document.getElementById('r-client').value.trim();
+  const appareil = document.getElementById('r-appareil').value.trim();
+  if (!client || !appareil) return alert('Client et appareil obligatoires.');
+  reparations.push({
+    id: Date.now(),
+    client,
+    telClient: document.getElementById('r-tel-client').value.trim(),
+    appareil,
+    panne: document.getElementById('r-panne').value.trim(),
+    devis: parseFloat(document.getElementById('r-devis').value) || 0,
+    dateEntree: document.getElementById('r-date-entree').value || today(),
+    statut: document.getElementById('r-statut').value,
+    notes: document.getElementById('r-notes').value.trim(),
+  });
+  save();
+  ['r-client','r-tel-client','r-appareil','r-panne','r-devis','r-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('r-date-entree').value = '';
+  document.getElementById('r-statut').value = 'En attente';
+  renderReparations();
+}
+
+function changerStatutRep(id, val) {
+  const r = reparations.find(x => x.id === id);
+  if (r) { r.statut = val; save(); renderDashboard(); }
+}
+
+function renderReparations() {
+  const q = document.getElementById('r-search').value.toLowerCase();
+  const tbody = document.getElementById('reparations-table');
+  const filtered = reparations.filter(r => r.client.toLowerCase().includes(q) || r.appareil.toLowerCase().includes(q) || r.panne.toLowerCase().includes(q));
+  const colors = { 'En attente': 'badge-orange', 'En cours': 'badge-blue', 'Terminé': 'badge-green', 'Livré': 'badge-gray', 'Annulé': 'badge-red' };
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="9" style="color:#a0aec0;text-align:center;padding:20px">Aucune réparation</td></tr>'
+    : [...filtered].reverse().map(r => `<tr>
+        <td>${r.dateEntree}</td>
+        <td><b>${r.client}</b></td>
+        <td>${r.telClient}</td>
+        <td>${r.appareil}</td>
+        <td>${r.panne}</td>
+        <td>${r.devis > 0 ? fmt(r.devis) : '—'}</td>
+        <td>
+          <select onchange="changerStatutRep(${r.id}, this.value)" style="border:1px solid #e2e8f0;border-radius:4px;padding:3px 6px;font-size:0.82rem">
+            ${['En attente','En cours','Terminé','Livré','Annulé'].map(s => `<option ${s===r.statut?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td>${r.notes || ''}</td>
+        <td><button class="btn btn-danger" onclick="supprimerRep(${r.id})">🗑</button></td>
+      </tr>`).join('');
+}
+
+function supprimerRep(id) {
+  if (!confirm('Supprimer cette réparation ?')) return;
+  reparations = reparations.filter(x => x.id !== id);
+  save(); renderReparations();
+}
+
+// ---- LIVRAISON ----
+function ajouterLivraison() {
+  const client = document.getElementById('l-client').value.trim();
+  const article = document.getElementById('l-article').value.trim();
+  if (!client || !article) return alert('Client et article obligatoires.');
+  livraisons.push({
+    id: Date.now(),
+    client,
+    tel: document.getElementById('l-tel').value.trim(),
+    adresse: document.getElementById('l-adresse').value.trim(),
+    ville: document.getElementById('l-ville').value.trim(),
+    article,
+    frais: parseFloat(document.getElementById('l-frais').value) || 0,
+    date: document.getElementById('l-date').value || today(),
+    statut: document.getElementById('l-statut').value,
+    notes: document.getElementById('l-notes').value.trim(),
+  });
+  save();
+  ['l-client','l-tel','l-adresse','l-ville','l-article','l-frais','l-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('l-date').value = today();
+  document.getElementById('l-statut').value = 'En préparation';
+  renderLivraisons();
+}
+
+function changerStatutLiv(id, val) {
+  const l = livraisons.find(x => x.id === id);
+  if (l) { l.statut = val; save(); }
+}
+
+function renderLivraisons() {
+  const q = (document.getElementById('l-search') || {}).value || '';
+  const tbody = document.getElementById('livraisons-table');
+  const filtered = livraisons.filter(l => l.client.toLowerCase().includes(q.toLowerCase()) || l.ville.toLowerCase().includes(q.toLowerCase()));
+  const totalLivrees = livraisons.filter(l => l.statut === 'Livré').length;
+  const totalFrais = livraisons.reduce((s,l) => s + l.frais, 0);
+  document.getElementById('livraison-stats').innerHTML = `
+    <div class="stat-card" style="border-left-color:#68d391"><div class="val">${livraisons.length}</div><div class="lbl">Livraisons totales</div></div>
+    <div class="stat-card" style="border-left-color:#68d391"><div class="val" style="color:#276749">${totalLivrees}</div><div class="lbl">Livrées avec succès</div></div>
+    <div class="stat-card" style="border-left-color:#f6ad55"><div class="val" style="color:#7b341e">${livraisons.filter(l=>l.statut==='En transit').length}</div><div class="lbl">En transit</div></div>
+    <div class="stat-card"><div class="val">${fmt(totalFrais)}</div><div class="lbl">Frais collectés</div></div>
+  `;
+  const colors = { 'En préparation':'badge-orange', 'En transit':'badge-blue', 'Livré':'badge-green', 'Retour':'badge-red' };
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="9" style="color:#a0aec0;text-align:center;padding:20px">Aucune livraison</td></tr>'
+    : [...filtered].reverse().map(l => `<tr>
+        <td>${l.date}</td>
+        <td><b>${l.client}</b></td>
+        <td>${l.tel}</td>
+        <td>${l.adresse}</td>
+        <td>${l.article}</td>
+        <td>${l.frais > 0 ? fmt(l.frais) : '—'}</td>
+        <td>
+          <select onchange="changerStatutLiv(${l.id}, this.value)" style="border:1px solid #e2e8f0;border-radius:4px;padding:3px 6px;font-size:0.82rem">
+            ${['En préparation','En transit','Livré','Retour'].map(s => `<option ${s===l.statut?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td>${l.notes || ''}</td>
+        <td><button class="btn btn-danger" onclick="supprimerLiv(${l.id})">🗑</button></td>
+      </tr>`).join('');
+}
+
+function supprimerLiv(id) {
+  if (!confirm('Supprimer cette livraison ?')) return;
+  livraisons = livraisons.filter(x => x.id !== id);
+  save(); renderLivraisons();
+}
+
+// ---- AVIS ----
+function ajouterAvis() {
+  const nom = document.getElementById('av-nom').value.trim();
+  const texte = document.getElementById('av-texte').value.trim();
+  if (!nom || !texte) return alert('Nom et commentaire obligatoires.');
+  avis.push({
+    id: Date.now(),
+    nom,
+    service: document.getElementById('av-service').value.trim(),
+    note: parseInt(document.getElementById('av-note').value),
+    texte,
+    date: today(),
+  });
+  save();
+  ['av-nom','av-service','av-texte'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('av-note').value = '5';
+  renderAvis();
+}
+
+function renderAvis() {
+  const grid = document.getElementById('avis-grid');
+  const total = avis.length;
+  const moy = total > 0 ? (avis.reduce((s,a) => s+a.note, 0) / total).toFixed(1) : '—';
+  document.getElementById('note-globale').textContent = moy;
+  document.getElementById('nb-avis-total').textContent = total + ' avis vérifiés';
+  const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  if (total > 0) document.getElementById('etoiles-globales').textContent = stars(parseFloat(moy)||5);
+  const colors = { 'Vente':'badge-blue', 'Réparation':'badge-orange', 'Livraison':'badge-green' };
+  grid.innerHTML = [...avis].reverse().map(a => `
+    <div class="avis-card">
+      <div class="avis-header">
+        <div class="avis-nom">👤 ${a.nom}</div>
+        <div class="avis-date">${a.date}</div>
+      </div>
+      <div class="avis-stars">${'★'.repeat(a.note)}${'☆'.repeat(5-a.note)}</div>
+      <div class="avis-texte">"${a.texte}"</div>
+      ${a.service ? `<span class="avis-badge">📌 ${a.service}</span>` : ''}
+    </div>
+  `).join('') || '<div class="empty" style="padding:20px">Aucun avis pour le moment.</div>';
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  const totalCA = ventes.reduce((s, v) => s + v.prix * v.qte, 0);
+  const totalBenef = ventes.reduce((s, v) => s + (v.prix - v.achat) * v.qte, 0);
+  const repsEnCours = reparations.filter(r => ['En attente','En cours'].includes(r.statut)).length;
+  const totalLivrees = livraisons.filter(l => l.statut === 'Livré').length;
+
+  // Hero banner stats
+  document.getElementById('h-ventes').textContent = ventes.length;
+  document.getElementById('h-reps').textContent = reparations.filter(r=>r.statut==='Livré'||r.statut==='Terminé').length;
+  document.getElementById('h-livs').textContent = totalLivrees;
+  document.getElementById('h-clients').textContent = clients.length;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="val">${stock.length}</div><div class="lbl">Articles en stock</div></div>
+    <div class="stat-card"><div class="val">${ventes.length}</div><div class="lbl">Ventes totales</div></div>
+    <div class="stat-card"><div class="val">${fmt(totalCA)}</div><div class="lbl">Chiffre d'affaires</div></div>
+    <div class="stat-card" style="border-left-color:#68d391"><div class="val" style="color:#276749">${fmt(totalBenef)}</div><div class="lbl">Bénéfice</div></div>
+    <div class="stat-card" style="border-left-color:#f6ad55"><div class="val" style="color:#7b341e">${repsEnCours}</div><div class="lbl">Réparations en cours</div></div>
+    <div class="stat-card"><div class="val">${clients.length}</div><div class="lbl">Clients enregistrés</div></div>
+    <div class="stat-card" style="border-left-color:#68d391"><div class="val" style="color:#276749">${livraisons.length}</div><div class="lbl">Livraisons totales</div></div>
+  `;
+
+  const alertes = stock.filter(a => a.stock <= a.seuil);
+  document.getElementById('dash-alertes').innerHTML = alertes.length === 0
+    ? '<div class="empty">Aucune alerte</div>'
+    : alertes.map(a => `<div class="alert-item"><span>${a.nom} (${a.marque})</span><span class="badge ${a.stock <= 0 ? 'badge-red':'badge-orange'}">${a.stock <= 0 ? 'Rupture' : 'Stock: ' + a.stock}</span></div>`).join('');
+
+  const repsAtt = reparations.filter(r => ['En attente','En cours'].includes(r.statut)).slice(-5).reverse();
+  document.getElementById('dash-reparations').innerHTML = repsAtt.length === 0
+    ? '<div class="empty">Aucune réparation en cours</div>'
+    : repsAtt.map(r => `<div class="alert-item"><span>${r.client} — ${r.appareil}</span><span class="badge badge-orange">${r.statut}</span></div>`).join('');
+
+  const dernVentes = [...ventes].reverse().slice(0, 5);
+  document.getElementById('dash-ventes').innerHTML = dernVentes.length === 0
+    ? '<div class="empty">Aucune vente</div>'
+    : dernVentes.map(v => `<div class="alert-item"><span>${v.articleNom}</span><span>${fmt(v.prix * v.qte)}</span></div>`).join('');
+
+  const dernClients = [...clients].reverse().slice(0, 5);
+  document.getElementById('dash-clients').innerHTML = dernClients.length === 0
+    ? '<div class="empty">Aucun client</div>'
+    : dernClients.map(c => `<div class="alert-item"><span>${c.nom}</span><span>${c.tel}</span></div>`).join('');
+}
+
+// ---- INIT ----
+// Pré-remplir le stock si vide
+if (stock.length === 0) {
+  stock = [
+    // ===== APPLE =====
+    { id: 101, nom: 'iPhone 16 Pro Max', marque: 'Apple', ref: 'IPH16PM-256', stock: 3, achat: 850000, vente: 1050000, seuil: 1 },
+    { id: 102, nom: 'iPhone 16 Pro', marque: 'Apple', ref: 'IPH16P-128', stock: 3, achat: 750000, vente: 920000, seuil: 1 },
+    { id: 103, nom: 'iPhone 16 Plus', marque: 'Apple', ref: 'IPH16PL-128', stock: 4, achat: 650000, vente: 820000, seuil: 2 },
+    { id: 104, nom: 'iPhone 16', marque: 'Apple', ref: 'IPH16-128', stock: 5, achat: 580000, vente: 750000, seuil: 2 },
+    { id: 105, nom: 'iPhone 15 Pro Max', marque: 'Apple', ref: 'IPH15PM-256', stock: 3, achat: 750000, vente: 950000, seuil: 1 },
+    { id: 106, nom: 'iPhone 15 Pro', marque: 'Apple', ref: 'IPH15P-128', stock: 4, achat: 650000, vente: 830000, seuil: 2 },
+    { id: 107, nom: 'iPhone 15 Plus', marque: 'Apple', ref: 'IPH15PL-128', stock: 3, achat: 580000, vente: 750000, seuil: 2 },
+    { id: 108, nom: 'iPhone 15', marque: 'Apple', ref: 'IPH15-128', stock: 5, achat: 520000, vente: 680000, seuil: 2 },
+    { id: 109, nom: 'iPhone 14 Pro Max', marque: 'Apple', ref: 'IPH14PM-256', stock: 3, achat: 620000, vente: 800000, seuil: 1 },
+    { id: 110, nom: 'iPhone 14 Pro', marque: 'Apple', ref: 'IPH14P-128', stock: 4, achat: 540000, vente: 700000, seuil: 2 },
+    { id: 111, nom: 'iPhone 14 Plus', marque: 'Apple', ref: 'IPH14PL-128', stock: 3, achat: 470000, vente: 620000, seuil: 2 },
+    { id: 112, nom: 'iPhone 14', marque: 'Apple', ref: 'IPH14-128', stock: 4, achat: 420000, vente: 560000, seuil: 2 },
+    { id: 113, nom: 'iPhone 13 Pro Max', marque: 'Apple', ref: 'IPH13PM-256', stock: 3, achat: 500000, vente: 650000, seuil: 1 },
+    { id: 114, nom: 'iPhone 13 Pro', marque: 'Apple', ref: 'IPH13P-128', stock: 3, achat: 420000, vente: 560000, seuil: 2 },
+    { id: 115, nom: 'iPhone 13', marque: 'Apple', ref: 'IPH13-128', stock: 5, achat: 320000, vente: 430000, seuil: 2 },
+    { id: 116, nom: 'iPhone 13 Mini', marque: 'Apple', ref: 'IPH13M-128', stock: 3, achat: 280000, vente: 380000, seuil: 2 },
+    { id: 117, nom: 'iPhone 12 Pro Max', marque: 'Apple', ref: 'IPH12PM-128', stock: 2, achat: 380000, vente: 500000, seuil: 1 },
+    { id: 118, nom: 'iPhone 12', marque: 'Apple', ref: 'IPH12-64', stock: 4, achat: 250000, vente: 340000, seuil: 2 },
+    { id: 119, nom: 'iPhone 11', marque: 'Apple', ref: 'IPH11-64', stock: 5, achat: 170000, vente: 240000, seuil: 3 },
+    { id: 120, nom: 'iPhone SE 3ème génération', marque: 'Apple', ref: 'IPHSE3-64', stock: 4, achat: 220000, vente: 300000, seuil: 2 },
+    { id: 121, nom: 'iPhone 17 Pro Max', marque: 'Apple', ref: 'IPH17PM-256', stock: 6, achat: 950000, vente: 1200000, seuil: 2 },
+    { id: 122, nom: 'iPhone 17 Pro', marque: 'Apple', ref: 'IPH17P-256', stock: 5, achat: 850000, vente: 1050000, seuil: 2 },
+    { id: 123, nom: 'iPhone 17', marque: 'Apple', ref: 'IPH17-128', stock: 6, achat: 720000, vente: 900000, seuil: 2 },
+    { id: 124, nom: 'iPhone 12 Pro Max', marque: 'Apple', ref: 'IPH12PM-128', stock: 5, achat: 360000, vente: 480000, seuil: 2 },
+    { id: 125, nom: 'iPhone 14 Pro Max', marque: 'Apple', ref: 'IPH14PM-256', stock: 4, achat: 620000, vente: 800000, seuil: 2 },
+
+    // ===== SAMSUNG =====
+    { id: 201, nom: 'Galaxy S24 Ultra', marque: 'Samsung', ref: 'SGS24U-256', stock: 3, achat: 750000, vente: 950000, seuil: 1 },
+    { id: 202, nom: 'Galaxy S24+', marque: 'Samsung', ref: 'SGS24P-256', stock: 4, achat: 580000, vente: 750000, seuil: 2 },
+    { id: 203, nom: 'Galaxy S24', marque: 'Samsung', ref: 'SGS24-128', stock: 5, achat: 480000, vente: 630000, seuil: 2 },
+    { id: 204, nom: 'Galaxy S23 Ultra', marque: 'Samsung', ref: 'SGS23U-256', stock: 3, achat: 650000, vente: 830000, seuil: 1 },
+    { id: 205, nom: 'Galaxy S23+', marque: 'Samsung', ref: 'SGS23P-256', stock: 3, achat: 480000, vente: 630000, seuil: 2 },
+    { id: 206, nom: 'Galaxy S23', marque: 'Samsung', ref: 'SGS23-128', stock: 4, achat: 380000, vente: 510000, seuil: 2 },
+    { id: 207, nom: 'Galaxy S23 FE', marque: 'Samsung', ref: 'SGS23FE-256', stock: 4, achat: 300000, vente: 410000, seuil: 2 },
+    { id: 208, nom: 'Galaxy A55', marque: 'Samsung', ref: 'SGA55-256', stock: 6, achat: 210000, vente: 290000, seuil: 3 },
+    { id: 209, nom: 'Galaxy A54', marque: 'Samsung', ref: 'SGA54-128', stock: 7, achat: 180000, vente: 255000, seuil: 3 },
+    { id: 210, nom: 'Galaxy A35', marque: 'Samsung', ref: 'SGA35-256', stock: 7, achat: 155000, vente: 220000, seuil: 3 },
+    { id: 211, nom: 'Galaxy A34', marque: 'Samsung', ref: 'SGA34-128', stock: 8, achat: 130000, vente: 190000, seuil: 3 },
+    { id: 212, nom: 'Galaxy A25', marque: 'Samsung', ref: 'SGA25-128', stock: 8, achat: 110000, vente: 160000, seuil: 4 },
+    { id: 213, nom: 'Galaxy A24', marque: 'Samsung', ref: 'SGA24-128', stock: 8, achat: 95000, vente: 140000, seuil: 4 },
+    { id: 214, nom: 'Galaxy A15', marque: 'Samsung', ref: 'SGA15-128', stock: 10, achat: 75000, vente: 110000, seuil: 4 },
+    { id: 215, nom: 'Galaxy A14', marque: 'Samsung', ref: 'SGA14-64', stock: 10, achat: 65000, vente: 95000, seuil: 4 },
+    { id: 216, nom: 'Galaxy A05s', marque: 'Samsung', ref: 'SGA05S-64', stock: 10, achat: 58000, vente: 85000, seuil: 4 },
+    { id: 217, nom: 'Galaxy A05', marque: 'Samsung', ref: 'SGA05-64', stock: 12, achat: 48000, vente: 72000, seuil: 5 },
+    { id: 218, nom: 'Galaxy Z Fold 5', marque: 'Samsung', ref: 'SGZF5-256', stock: 1, achat: 1100000, vente: 1400000, seuil: 1 },
+    { id: 219, nom: 'Galaxy Z Flip 5', marque: 'Samsung', ref: 'SGZFL5-256', stock: 2, achat: 700000, vente: 900000, seuil: 1 },
+    { id: 220, nom: 'Galaxy M34', marque: 'Samsung', ref: 'SGM34-128', stock: 6, achat: 120000, vente: 170000, seuil: 3 },
+    { id: 221, nom: 'Galaxy M14', marque: 'Samsung', ref: 'SGM14-64', stock: 8, achat: 75000, vente: 110000, seuil: 4 },
+
+    // ===== XIAOMI =====
+    { id: 301, nom: 'Xiaomi 14 Ultra', marque: 'Xiaomi', ref: 'XI14U-256', stock: 2, achat: 680000, vente: 880000, seuil: 1 },
+    { id: 302, nom: 'Xiaomi 14', marque: 'Xiaomi', ref: 'XI14-256', stock: 3, achat: 480000, vente: 640000, seuil: 2 },
+    { id: 303, nom: 'Xiaomi 13T Pro', marque: 'Xiaomi', ref: 'XI13TP-256', stock: 3, achat: 380000, vente: 510000, seuil: 2 },
+    { id: 304, nom: 'Xiaomi 13T', marque: 'Xiaomi', ref: 'XI13T-256', stock: 4, achat: 300000, vente: 415000, seuil: 2 },
+    { id: 305, nom: 'Redmi Note 13 Pro+', marque: 'Xiaomi', ref: 'XRN13PP-256', stock: 5, achat: 200000, vente: 285000, seuil: 2 },
+    { id: 306, nom: 'Redmi Note 13 Pro', marque: 'Xiaomi', ref: 'XRN13P-256', stock: 5, achat: 160000, vente: 230000, seuil: 3 },
+    { id: 307, nom: 'Redmi Note 13', marque: 'Xiaomi', ref: 'XRN13-128', stock: 7, achat: 120000, vente: 175000, seuil: 3 },
+    { id: 308, nom: 'Redmi Note 12 Pro', marque: 'Xiaomi', ref: 'XRN12P-128', stock: 5, achat: 140000, vente: 200000, seuil: 3 },
+    { id: 309, nom: 'Redmi Note 12', marque: 'Xiaomi', ref: 'XRN12-128', stock: 7, achat: 100000, vente: 148000, seuil: 3 },
+    { id: 310, nom: 'Redmi 13C', marque: 'Xiaomi', ref: 'XR13C-128', stock: 10, achat: 65000, vente: 95000, seuil: 4 },
+    { id: 311, nom: 'Redmi 12C', marque: 'Xiaomi', ref: 'XR12C-64', stock: 10, achat: 55000, vente: 82000, seuil: 4 },
+    { id: 312, nom: 'Redmi A3', marque: 'Xiaomi', ref: 'XRA3-64', stock: 12, achat: 42000, vente: 65000, seuil: 5 },
+    { id: 313, nom: 'POCO X6 Pro', marque: 'Xiaomi', ref: 'XPOX6P-256', stock: 4, achat: 220000, vente: 310000, seuil: 2 },
+    { id: 314, nom: 'POCO X6', marque: 'Xiaomi', ref: 'XPOX6-256', stock: 5, achat: 170000, vente: 245000, seuil: 2 },
+    { id: 315, nom: 'POCO X5 Pro', marque: 'Xiaomi', ref: 'XPOX5P-256', stock: 4, achat: 160000, vente: 230000, seuil: 2 },
+    { id: 316, nom: 'POCO X5', marque: 'Xiaomi', ref: 'XPOX5-256', stock: 5, achat: 140000, vente: 205000, seuil: 2 },
+    { id: 317, nom: 'POCO M6 Pro', marque: 'Xiaomi', ref: 'XPOM6P-128', stock: 6, achat: 110000, vente: 160000, seuil: 3 },
+    { id: 318, nom: 'POCO C65', marque: 'Xiaomi', ref: 'XPOC65-128', stock: 8, achat: 60000, vente: 90000, seuil: 4 },
+
+    // ===== TECNO =====
+    { id: 401, nom: 'Tecno Phantom V Fold', marque: 'Tecno', ref: 'TPHVF-256', stock: 1, achat: 550000, vente: 720000, seuil: 1 },
+    { id: 402, nom: 'Tecno Phantom X2 Pro', marque: 'Tecno', ref: 'TPHX2P-256', stock: 2, achat: 380000, vente: 510000, seuil: 1 },
+    { id: 403, nom: 'Tecno Phantom X2', marque: 'Tecno', ref: 'TPHX2-256', stock: 3, achat: 280000, vente: 390000, seuil: 2 },
+    { id: 404, nom: 'Tecno Camon 30 Pro', marque: 'Tecno', ref: 'TCM30P-256', stock: 4, achat: 180000, vente: 260000, seuil: 2 },
+    { id: 405, nom: 'Tecno Camon 30', marque: 'Tecno', ref: 'TCM30-256', stock: 5, achat: 130000, vente: 190000, seuil: 3 },
+    { id: 406, nom: 'Tecno Camon 20 Pro', marque: 'Tecno', ref: 'TCM20P-256', stock: 4, achat: 120000, vente: 175000, seuil: 3 },
+    { id: 407, nom: 'Tecno Camon 20', marque: 'Tecno', ref: 'TCM20-128', stock: 6, achat: 90000, vente: 135000, seuil: 3 },
+    { id: 408, nom: 'Tecno Spark 20 Pro+', marque: 'Tecno', ref: 'TSP20PP-256', stock: 5, achat: 90000, vente: 135000, seuil: 3 },
+    { id: 409, nom: 'Tecno Spark 20 Pro', marque: 'Tecno', ref: 'TSP20P-128', stock: 6, achat: 70000, vente: 105000, seuil: 3 },
+    { id: 410, nom: 'Tecno Spark 20', marque: 'Tecno', ref: 'TSP20-64', stock: 10, achat: 55000, vente: 82000, seuil: 4 },
+    { id: 411, nom: 'Tecno Spark 10 Pro', marque: 'Tecno', ref: 'TSP10P-128', stock: 8, achat: 60000, vente: 90000, seuil: 4 },
+    { id: 412, nom: 'Tecno Spark 10', marque: 'Tecno', ref: 'TSP10-64', stock: 10, achat: 48000, vente: 72000, seuil: 5 },
+    { id: 413, nom: 'Tecno Pop 8', marque: 'Tecno', ref: 'TPP8-64', stock: 12, achat: 38000, vente: 58000, seuil: 5 },
+    { id: 414, nom: 'Tecno Pop 7 Pro', marque: 'Tecno', ref: 'TPP7P-64', stock: 12, achat: 35000, vente: 54000, seuil: 5 },
+    { id: 415, nom: 'Tecno Pova 6 Pro', marque: 'Tecno', ref: 'TPOV6P-256', stock: 5, achat: 120000, vente: 175000, seuil: 3 },
+    { id: 416, nom: 'Tecno Pova 6', marque: 'Tecno', ref: 'TPOV6-128', stock: 6, achat: 90000, vente: 135000, seuil: 3 },
+    { id: 417, nom: 'Tecno Pova 5 Pro', marque: 'Tecno', ref: 'TPOV5P-128', stock: 6, achat: 80000, vente: 120000, seuil: 3 },
+
+    // ===== INFINIX =====
+    { id: 501, nom: 'Infinix Zero 40', marque: 'Infinix', ref: 'IFZ40-256', stock: 4, achat: 180000, vente: 260000, seuil: 2 },
+    { id: 502, nom: 'Infinix Zero 30', marque: 'Infinix', ref: 'IFZ30-256', stock: 4, achat: 150000, vente: 215000, seuil: 2 },
+    { id: 503, nom: 'Infinix Zero 20', marque: 'Infinix', ref: 'IFZ20-128', stock: 5, achat: 120000, vente: 175000, seuil: 3 },
+    { id: 504, nom: 'Infinix Note 40 Pro', marque: 'Infinix', ref: 'IFN40P-256', stock: 4, achat: 150000, vente: 215000, seuil: 2 },
+    { id: 505, nom: 'Infinix Note 40', marque: 'Infinix', ref: 'IFN40-256', stock: 5, achat: 115000, vente: 168000, seuil: 3 },
+    { id: 506, nom: 'Infinix Note 30 Pro', marque: 'Infinix', ref: 'IFN30P-256', stock: 4, achat: 110000, vente: 160000, seuil: 3 },
+    { id: 507, nom: 'Infinix Note 30', marque: 'Infinix', ref: 'IFN30-128', stock: 6, achat: 90000, vente: 135000, seuil: 3 },
+    { id: 508, nom: 'Infinix Hot 40 Pro', marque: 'Infinix', ref: 'IFH40P-256', stock: 6, achat: 80000, vente: 120000, seuil: 3 },
+    { id: 509, nom: 'Infinix Hot 40', marque: 'Infinix', ref: 'IFH40-128', stock: 8, achat: 62000, vente: 93000, seuil: 4 },
+    { id: 510, nom: 'Infinix Hot 30 Play', marque: 'Infinix', ref: 'IFH30PL-128', stock: 8, achat: 55000, vente: 82000, seuil: 4 },
+    { id: 511, nom: 'Infinix Hot 30i', marque: 'Infinix', ref: 'IFH30I-64', stock: 10, achat: 48000, vente: 73000, seuil: 4 },
+    { id: 512, nom: 'Infinix Smart 8 Pro', marque: 'Infinix', ref: 'IFS8P-64', stock: 10, achat: 42000, vente: 64000, seuil: 5 },
+    { id: 513, nom: 'Infinix Smart 8', marque: 'Infinix', ref: 'IFS8-64', stock: 12, achat: 36000, vente: 55000, seuil: 5 },
+    { id: 514, nom: 'Infinix GT 20 Pro', marque: 'Infinix', ref: 'IFGT20P-256', stock: 4, achat: 160000, vente: 230000, seuil: 2 },
+    { id: 515, nom: 'Infinix GT 10 Pro', marque: 'Infinix', ref: 'IFGT10P-256', stock: 5, achat: 130000, vente: 190000, seuil: 2 },
+
+    // ===== ITEL =====
+    { id: 601, nom: 'Itel S24', marque: 'Itel', ref: 'ITS24-128', stock: 8, achat: 65000, vente: 98000, seuil: 4 },
+    { id: 602, nom: 'Itel P55+', marque: 'Itel', ref: 'ITP55P-128', stock: 10, achat: 50000, vente: 76000, seuil: 5 },
+    { id: 603, nom: 'Itel P55', marque: 'Itel', ref: 'ITP55-64', stock: 12, achat: 40000, vente: 62000, seuil: 5 },
+    { id: 604, nom: 'Itel P40+', marque: 'Itel', ref: 'ITP40P-64', stock: 12, achat: 35000, vente: 54000, seuil: 5 },
+    { id: 605, nom: 'Itel A70', marque: 'Itel', ref: 'ITA70-128', stock: 10, achat: 45000, vente: 68000, seuil: 5 },
+    { id: 606, nom: 'Itel A60s', marque: 'Itel', ref: 'ITA60S-64', stock: 12, achat: 32000, vente: 50000, seuil: 5 },
+    { id: 607, nom: 'Itel A60', marque: 'Itel', ref: 'ITA60-32', stock: 15, achat: 25000, vente: 40000, seuil: 6 },
+    { id: 608, nom: 'Itel Vision 3 Plus', marque: 'Itel', ref: 'ITV3P-64', stock: 10, achat: 38000, vente: 58000, seuil: 5 },
+    { id: 609, nom: 'Itel RS4', marque: 'Itel', ref: 'ITRS4-128', stock: 8, achat: 55000, vente: 83000, seuil: 4 },
+
+    // ===== OPPO =====
+    { id: 701, nom: 'OPPO Find X7 Ultra', marque: 'Oppo', ref: 'OPX7U-256', stock: 1, achat: 650000, vente: 850000, seuil: 1 },
+    { id: 702, nom: 'OPPO Reno 12 Pro', marque: 'Oppo', ref: 'OPR12P-256', stock: 3, achat: 280000, vente: 390000, seuil: 2 },
+    { id: 703, nom: 'OPPO Reno 12', marque: 'Oppo', ref: 'OPR12-256', stock: 4, achat: 210000, vente: 300000, seuil: 2 },
+    { id: 704, nom: 'OPPO Reno 11 Pro', marque: 'Oppo', ref: 'OPR11P-256', stock: 3, achat: 240000, vente: 340000, seuil: 2 },
+    { id: 705, nom: 'OPPO Reno 11', marque: 'Oppo', ref: 'OPR11-256', stock: 4, achat: 180000, vente: 260000, seuil: 2 },
+    { id: 706, nom: 'OPPO A79', marque: 'Oppo', ref: 'OPA79-256', stock: 5, achat: 130000, vente: 190000, seuil: 3 },
+    { id: 707, nom: 'OPPO A78', marque: 'Oppo', ref: 'OPA78-128', stock: 5, achat: 110000, vente: 162000, seuil: 3 },
+    { id: 708, nom: 'OPPO A58', marque: 'Oppo', ref: 'OPA58-128', stock: 6, achat: 90000, vente: 135000, seuil: 3 },
+    { id: 709, nom: 'OPPO A38', marque: 'Oppo', ref: 'OPA38-128', stock: 7, achat: 70000, vente: 105000, seuil: 4 },
+    { id: 710, nom: 'OPPO A18', marque: 'Oppo', ref: 'OPA18-128', stock: 8, achat: 55000, vente: 83000, seuil: 4 },
+
+    // ===== VIVO =====
+    { id: 801, nom: 'Vivo X100 Pro', marque: 'Vivo', ref: 'VVX100P-256', stock: 2, achat: 580000, vente: 760000, seuil: 1 },
+    { id: 802, nom: 'Vivo X100', marque: 'Vivo', ref: 'VVX100-256', stock: 3, achat: 450000, vente: 600000, seuil: 2 },
+    { id: 803, nom: 'Vivo V30 Pro', marque: 'Vivo', ref: 'VVV30P-256', stock: 3, achat: 280000, vente: 390000, seuil: 2 },
+    { id: 804, nom: 'Vivo V30', marque: 'Vivo', ref: 'VVV30-256', stock: 4, achat: 220000, vente: 315000, seuil: 2 },
+    { id: 805, nom: 'Vivo Y100', marque: 'Vivo', ref: 'VVY100-256', stock: 5, achat: 150000, vente: 215000, seuil: 3 },
+    { id: 806, nom: 'Vivo Y78', marque: 'Vivo', ref: 'VVY78-128', stock: 5, achat: 120000, vente: 175000, seuil: 3 },
+    { id: 807, nom: 'Vivo Y36', marque: 'Vivo', ref: 'VVY36-128', stock: 6, achat: 95000, vente: 142000, seuil: 3 },
+    { id: 808, nom: 'Vivo Y17s', marque: 'Vivo', ref: 'VVY17S-128', stock: 8, achat: 70000, vente: 105000, seuil: 4 },
+
+    // ===== ONEPLUS =====
+    { id: 901, nom: 'OnePlus 12', marque: 'OnePlus', ref: 'OP12-256', stock: 2, achat: 520000, vente: 690000, seuil: 1 },
+    { id: 902, nom: 'OnePlus 12R', marque: 'OnePlus', ref: 'OP12R-128', stock: 3, achat: 330000, vente: 450000, seuil: 2 },
+    { id: 903, nom: 'OnePlus Nord CE 4', marque: 'OnePlus', ref: 'OPNCE4-256', stock: 4, achat: 200000, vente: 285000, seuil: 2 },
+    { id: 904, nom: 'OnePlus Nord CE 3', marque: 'OnePlus', ref: 'OPNCE3-256', stock: 4, achat: 180000, vente: 260000, seuil: 2 },
+    { id: 905, nom: 'OnePlus Nord N30', marque: 'OnePlus', ref: 'OPNN30-128', stock: 5, achat: 140000, vente: 205000, seuil: 3 },
+
+    // ===== REALME =====
+    { id: 1001, nom: 'Realme GT 6', marque: 'Realme', ref: 'RMGT6-256', stock: 3, achat: 320000, vente: 440000, seuil: 2 },
+    { id: 1002, nom: 'Realme GT Neo 6', marque: 'Realme', ref: 'RMGTN6-256', stock: 3, achat: 250000, vente: 355000, seuil: 2 },
+    { id: 1003, nom: 'Realme 12 Pro+', marque: 'Realme', ref: 'RM12PP-256', stock: 4, achat: 200000, vente: 285000, seuil: 2 },
+    { id: 1004, nom: 'Realme 12 Pro', marque: 'Realme', ref: 'RM12P-256', stock: 4, achat: 160000, vente: 230000, seuil: 3 },
+    { id: 1005, nom: 'Realme 12', marque: 'Realme', ref: 'RM12-256', stock: 5, achat: 130000, vente: 190000, seuil: 3 },
+    { id: 1006, nom: 'Realme C67', marque: 'Realme', ref: 'RMC67-128', stock: 7, achat: 90000, vente: 135000, seuil: 4 },
+    { id: 1007, nom: 'Realme C55', marque: 'Realme', ref: 'RMC55-128', stock: 7, achat: 75000, vente: 112000, seuil: 4 },
+    { id: 1008, nom: 'Realme C35', marque: 'Realme', ref: 'RMC35-64', stock: 9, achat: 58000, vente: 88000, seuil: 4 },
+
+    // ===== HUAWEI =====
+    { id: 1101, nom: 'Huawei Pura 70 Ultra', marque: 'Huawei', ref: 'HWP70U-512', stock: 1, achat: 750000, vente: 980000, seuil: 1 },
+    { id: 1102, nom: 'Huawei Mate 60 Pro', marque: 'Huawei', ref: 'HWM60P-256', stock: 2, achat: 600000, vente: 800000, seuil: 1 },
+    { id: 1103, nom: 'Huawei P60 Pro', marque: 'Huawei', ref: 'HWP60P-256', stock: 2, achat: 450000, vente: 610000, seuil: 1 },
+    { id: 1104, nom: 'Huawei Nova 12 Pro', marque: 'Huawei', ref: 'HWN12P-256', stock: 3, achat: 280000, vente: 395000, seuil: 2 },
+    { id: 1105, nom: 'Huawei Nova 12', marque: 'Huawei', ref: 'HWN12-256', stock: 4, achat: 210000, vente: 300000, seuil: 2 },
+    { id: 1106, nom: 'Huawei Nova 11', marque: 'Huawei', ref: 'HWN11-256', stock: 4, achat: 180000, vente: 260000, seuil: 2 },
+    { id: 1107, nom: 'Huawei Y9 Prime', marque: 'Huawei', ref: 'HWY9P-128', stock: 5, achat: 95000, vente: 142000, seuil: 3 },
+
+    // ===== MOTOROLA =====
+    { id: 1201, nom: 'Motorola Edge 50 Ultra', marque: 'Motorola', ref: 'MOE50U-512', stock: 2, achat: 480000, vente: 640000, seuil: 1 },
+    { id: 1202, nom: 'Motorola Edge 50 Pro', marque: 'Motorola', ref: 'MOE50P-256', stock: 3, achat: 320000, vente: 445000, seuil: 2 },
+    { id: 1203, nom: 'Motorola Edge 50 Fusion', marque: 'Motorola', ref: 'MOE50F-256', stock: 3, achat: 200000, vente: 285000, seuil: 2 },
+    { id: 1204, nom: 'Motorola Moto G84', marque: 'Motorola', ref: 'MOMG84-256', stock: 4, achat: 145000, vente: 210000, seuil: 3 },
+    { id: 1205, nom: 'Motorola Moto G54', marque: 'Motorola', ref: 'MOMG54-256', stock: 5, achat: 115000, vente: 170000, seuil: 3 },
+    { id: 1206, nom: 'Motorola Moto G34', marque: 'Motorola', ref: 'MOMG34-128', stock: 6, achat: 85000, vente: 128000, seuil: 3 },
+    { id: 1207, nom: 'Motorola Moto G14', marque: 'Motorola', ref: 'MOMG14-128', stock: 8, achat: 65000, vente: 98000, seuil: 4 },
+    { id: 1208, nom: 'Motorola Razr 40 Ultra', marque: 'Motorola', ref: 'MORA40U-256', stock: 1, achat: 580000, vente: 760000, seuil: 1 },
+
+    // ===== NOKIA =====
+    { id: 1301, nom: 'Nokia G42', marque: 'Nokia', ref: 'NKG42-128', stock: 5, achat: 100000, vente: 148000, seuil: 3 },
+    { id: 1302, nom: 'Nokia G22', marque: 'Nokia', ref: 'NKG22-64', stock: 6, achat: 75000, vente: 112000, seuil: 3 },
+    { id: 1303, nom: 'Nokia C32', marque: 'Nokia', ref: 'NKC32-64', stock: 8, achat: 55000, vente: 83000, seuil: 4 },
+    { id: 1304, nom: 'Nokia C22', marque: 'Nokia', ref: 'NKC22-64', stock: 8, achat: 42000, vente: 64000, seuil: 4 },
+    { id: 1305, nom: 'Nokia 105 4G', marque: 'Nokia', ref: 'NK1054G', stock: 15, achat: 15000, vente: 25000, seuil: 8 },
+    { id: 1306, nom: 'Nokia 110 4G', marque: 'Nokia', ref: 'NK1104G', stock: 15, achat: 18000, vente: 28000, seuil: 8 },
+
+    // ===== GOOGLE =====
+    { id: 1401, nom: 'Google Pixel 9 Pro XL', marque: 'Google', ref: 'GP9PXL-256', stock: 1, achat: 750000, vente: 980000, seuil: 1 },
+    { id: 1402, nom: 'Google Pixel 9 Pro', marque: 'Google', ref: 'GP9P-128', stock: 2, achat: 650000, vente: 850000, seuil: 1 },
+    { id: 1403, nom: 'Google Pixel 9', marque: 'Google', ref: 'GP9-128', stock: 2, achat: 520000, vente: 690000, seuil: 1 },
+    { id: 1404, nom: 'Google Pixel 8a', marque: 'Google', ref: 'GP8A-128', stock: 3, achat: 380000, vente: 510000, seuil: 2 },
+    { id: 1405, nom: 'Google Pixel 8 Pro', marque: 'Google', ref: 'GP8P-128', stock: 2, achat: 560000, vente: 740000, seuil: 1 },
+    { id: 1406, nom: 'Google Pixel 8', marque: 'Google', ref: 'GP8-128', stock: 3, achat: 440000, vente: 590000, seuil: 2 },
+
+    // ===== SONY =====
+    { id: 1501, nom: 'Sony Xperia 1 VI', marque: 'Sony', ref: 'SOX1VI-256', stock: 1, achat: 750000, vente: 980000, seuil: 1 },
+    { id: 1502, nom: 'Sony Xperia 5 V', marque: 'Sony', ref: 'SOX5V-128', stock: 2, achat: 480000, vente: 640000, seuil: 1 },
+    { id: 1503, nom: 'Sony Xperia 10 VI', marque: 'Sony', ref: 'SOX10VI-128', stock: 3, achat: 280000, vente: 390000, seuil: 2 },
+  ];
+  save();
+}
+
+// ---- GÉNÉRATEUR DE DONNÉES HISTORIQUES ----
+(function generateHistoricalData() {
+  const prenoms = ['Kofi','Fatou','Brice','Aminata','Rodrigue','Mariam','Emmanuel','Sèwassi','Aïssatou','Théodore',
+    'Nadège','Patrick','Léa','Didier','Grace','Abdou','Chantal','Gilles','Odette','Prosper','Yvette','Franck',
+    'Sandrine','Omar','Raïssa','Hervé','Clarisse','Moussa','Edwige','Serge','Lydie','Arnaud','Félicité','Toussaint',
+    'Bernadette','Joël','Victorine','Maxime','Germaine','Romuald','Célestine','Narcisse','Suzanne','Hippolyte',
+    'Angèle','Cyprien','Mireille','Barthélémy','Noëlle','Evariste','Georgette','Valentin','Prudence','Ulrich','Agnès',
+    'Casimir','Cécile','Romain','Thérèse','Sylvain','Martine'];
+  const noms = ['Mensah','Diallo','Ahouannou','Traoré','Kpadé','Coulibaly','Gbénou','Dossou','Bah','Agossou',
+    'Sossou','Hounkpatin','Akindes','Zannou','Adjovi','Soglo','Gansallo','Houinsa','Atindehou','Boukari',
+    'Azonhito','Hountondji','Vodounou','Zounon','Adjaho','Houenou','Gnancadja','Adomou','Tchegnon','Koladé',
+    'Loko','Azon','Vigan','Donou','Sinzogan','Kakpo','Codjo','Kpossou','Elegbe','Avocèvou'];
+  const villes = ['Cotonou','Porto-Novo','Parakou','Abomey-Calavi','Ouidah','Bohicon','Natitingou','Lokossa',
+    'Abomey','Kandi','Djougou','Malanville','Azovè','Pobè','Sakété','Allada','Comè','Grand-Popo','Glazoué','Nikki'];
+  const quartiers = ['Akpakpa','Cadjehoun','Fidjrossè','Jéricho','Agla','Zogbo','Haie Vive','Gbèdjromèdé',
+    'Godomey','Dantokpa','Tokpa','Cotonou centre','Vedoko','Sainte-Rita','Gbeto','Ladji','Vossa','Houéyiho',
+    'Missèbo','Zogbadjè'];
+  // Articles avec pondération : les iPhones vedettes apparaissent ~10x plus souvent
+  const iPhoneVedettes = [
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:124,nom:'iPhone 12 Pro Max',marque:'Apple',achat:360000,vente:480000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:125,nom:'iPhone 14 Pro Max',marque:'Apple',achat:620000,vente:800000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:121,nom:'iPhone 17 Pro Max',marque:'Apple',achat:950000,vente:1200000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:101,nom:'iPhone 16 Pro Max',marque:'Apple',achat:850000,vente:1050000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:104,nom:'iPhone 16',marque:'Apple',achat:580000,vente:750000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:118,nom:'iPhone 12',marque:'Apple',achat:250000,vente:340000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+    {id:115,nom:'iPhone 13',marque:'Apple',achat:320000,vente:430000},
+  ];
+  const autresArticles = [
+    {id:108,nom:'iPhone 15',marque:'Apple',achat:520000,vente:680000},
+    {id:112,nom:'iPhone 14',marque:'Apple',achat:420000,vente:560000},
+    {id:203,nom:'Galaxy S24',marque:'Samsung',achat:480000,vente:630000},
+    {id:209,nom:'Galaxy A54',marque:'Samsung',achat:180000,vente:255000},
+    {id:210,nom:'Galaxy A34',marque:'Samsung',achat:130000,vente:190000},
+    {id:214,nom:'Galaxy A15',marque:'Samsung',achat:75000,vente:110000},
+    {id:307,nom:'Redmi Note 13',marque:'Xiaomi',achat:120000,vente:175000},
+    {id:410,nom:'Tecno Spark 20',marque:'Tecno',achat:55000,vente:82000},
+    {id:509,nom:'Infinix Hot 40',marque:'Infinix',achat:62000,vente:93000},
+    {id:603,nom:'Itel P55',marque:'Itel',achat:40000,vente:62000},
+  ];
+  // 80% iPhones vedettes, 20% autres
+  const articles = [...iPhoneVedettes, ...autresArticles];
+  const pannes = ['Écran cassé','Batterie gonflée','Ne charge plus','Micro défaillant','Haut-parleur grillé',
+    'Écran noir','Téléphone éteint','Caméra floue','Bouton power bloqué','Vitre arrière cassée',
+    'Réseau coupé','Face ID défaillant','Touch ID ne fonctionne plus','Écran tactile non réactif',
+    'Surchauffe','Ne tient plus la charge','Port USB endommagé','Vibreur en panne','Caméra avant cassée',
+    'Haut-parleur principal cassé','Wifi ne se connecte pas','Bluetooth défaillant'];
+  const repNotes = ['Réparé avec succès','Pièce remplacée','RAS après réparation','Client satisfait',
+    'Pièce originale installée','Nettoyage + réparation','Carte mère réparée','Connecteur changé',''];
+  const livrVilles = ['Cotonou','Porto-Novo','Abomey-Calavi','Parakou','Ouidah','Bohicon','Godomey','Allada','Comè','Lokossa'];
+  const commentaires = [
+    'Service exceptionnel, je recommande !',
+    'Très satisfait de mon achat. Produit original.',
+    'Livraison rapide et téléphone bien emballé.',
+    'Réparation faite en moins de 2h. Bravo !',
+    'Prix correct, vendeur sérieux et honnête.',
+    'AKOFAIT24 c\'est ma boutique de confiance !',
+    'Mon téléphone est comme neuf après la réparation.',
+    'Meilleure boutique de la ville, sans hésitation.',
+    'Personnel accueillant et très professionnel.',
+    'Livraison à domicile très pratique. Merci !',
+    'Je reviens toujours ici pour mes téléphones.',
+    'Produit authentique, garantie respectée.',
+    'Réparation soignée, rien à dire de négatif.',
+    'Commande reçue rapidement, conforme à la description.',
+    'Je recommande AKOFAIT24 à toute ma famille !',
+    'Bon rapport qualité-prix sur tous les articles.',
+    'Service après-vente réactif et efficace.',
+    'Très bonne expérience d\'achat chez AKOFAIT24.',
+    'Technicien compétent, travail bien fait.',
+    'Boutique sérieuse, j\'ai eu confiance dès le départ.',
+  ];
+
+  function rndInt(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+  function rndItem(arr) { return arr[rndInt(0,arr.length-1)]; }
+  function rndDate(start, end) {
+    const s = new Date(start).getTime(), e = new Date(end).getTime();
+    return new Date(s + Math.random()*(e-s)).toISOString().split('T')[0];
+  }
+  function rndNom() { return rndItem(prenoms)+' '+rndItem(noms); }
+  function rndTel() { return '+229 '+rndItem(['97','96','95','67'])+' '+rndInt(10,99)+' '+rndInt(10,99)+' '+rndInt(10,99); }
+
+  // Clients (100)
+  if (clients.length === 0) {
+    for (let i=0; i<100; i++) {
+      const ville = rndItem(villes);
+      clients.push({
+        id: 2000+i,
+        nom: rndNom(),
+        tel: rndTel(),
+        email: Math.random()>0.6 ? '' : rndItem(prenoms).toLowerCase()+'@gmail.com',
+        adresse: (ville==='Cotonou'?rndItem(quartiers)+', ':'')+ville,
+        notes: Math.random()>0.7 ? rndItem(['Client fidèle','Préfère Wave','Livraison domicile','Vient souvent','Recommandé par un ami']) : '',
+      });
+    }
+    save();
+  }
+
+  // Ventes (560)
+  if (ventes.length === 0) {
+    let id = 3000;
+    for (let i=0; i<560; i++) {
+      const art = rndItem(articles);
+      const client = rndItem(clients);
+      const qte = Math.random()>0.88 ? rndInt(2,3) : 1;
+      const remise = Math.random()>0.8 ? rndInt(0,5)*1000 : 0;
+      const prix = art.vente - remise;
+      const notesOpts = ['','','','Payé comptant','Payé Wave','Payé MTN MoMo','Livraison incluse','Accessoires offerts','Cadeau','Deuxième achat'];
+      ventes.push({
+        id: ++id,
+        articleId: art.id,
+        articleNom: art.nom+' ('+art.marque+')',
+        client: client.nom,
+        qte, prix,
+        date: rndDate('2024-01-10','2025-06-20'),
+        notes: rndItem(notesOpts),
+        achat: art.achat,
+      });
+    }
+    save();
+  }
+
+  // Réparations (180)
+  if (reparations.length === 0) {
+    const appareils = ['iPhone 11','iPhone 12','iPhone 13','iPhone XR','iPhone SE','Samsung A32','Samsung A52',
+      'Samsung A14','Samsung A24','Tecno Camon 19','Tecno Spark 10','Infinix Hot 30','Infinix Note 12',
+      'Xiaomi Redmi 10','Oppo A57','Nokia G22','Vivo Y36','Itel P40','Huawei Nova 11','Motorola G54'];
+    let id = 4000;
+    for (let i=0; i<180; i++) {
+      const client = rndItem(clients);
+      const dateEntree = rndDate('2024-01-15','2025-06-15');
+      const statut = i < 165 ? 'Livré' : (i < 173 ? 'Terminé' : (i < 178 ? 'En cours' : 'En attente'));
+      reparations.push({
+        id: ++id,
+        client: client.nom,
+        telClient: client.tel,
+        appareil: rndItem(appareils),
+        panne: rndItem(pannes),
+        devis: rndItem([8000,10000,12000,15000,18000,20000,22000,25000,28000,30000,35000,40000,45000]),
+        dateEntree,
+        statut,
+        notes: statut==='Livré' ? rndItem(repNotes) : (statut==='En cours'?'En cours de traitement':'Attente pièce'),
+      });
+    }
+    save();
+  }
+
+  // Livraisons (120)
+  if (livraisons.length === 0) {
+    let id = 5000;
+    for (let i=0; i<120; i++) {
+      const client = rndItem(clients);
+      const art = rndItem(articles);
+      const ville = rndItem(livrVilles);
+      const statut = i < 108 ? 'Livré' : (i < 115 ? 'En transit' : 'En préparation');
+      livraisons.push({
+        id: ++id,
+        client: client.nom,
+        tel: client.tel,
+        adresse: 'Quartier '+rndItem(quartiers)+', '+ville,
+        ville,
+        article: art.nom+(Math.random()>0.8?' x'+rndInt(2,3):''),
+        frais: rndItem([1000,1500,2000,2500,3000,3500,4000,5000]),
+        date: rndDate('2024-02-01','2025-06-20'),
+        statut,
+        notes: statut==='Livré' ? rndItem(['','','Livraison express','Client satisfait','Livré à temps','']) : '',
+      });
+    }
+    save();
+  }
+
+  // Avis (50)
+  if (avis.length === 0) {
+    const services = ['Vente','Réparation','Livraison'];
+    const notes = [5,5,5,5,5,5,5,4,4,4,4,5,5,3,5];
+    let id = 6000;
+    for (let i=0; i<50; i++) {
+      avis.push({
+        id: ++id,
+        nom: rndNom(),
+        service: rndItem(services),
+        note: rndItem(notes),
+        texte: rndItem(commentaires),
+        date: rndDate('2024-02-01','2025-06-20'),
+      });
+    }
+    save();
+  }
+})();
+
+document.getElementById('v-date').value = today();
+document.getElementById('r-date-entree').value = today();
+document.getElementById('l-date').value = today();
+renderDashboard();
+</script>
+</body>
+</html>
